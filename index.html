@@ -32,9 +32,9 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 .num{font-family:Outfit,"Zen Kaku Gothic New",sans-serif;font-variant-numeric:tabular-nums}
-header{position:relative;overflow:hidden;background:var(--hdr);color:#fff;padding:max(20px,env(safe-area-inset-top)) 16px 130px;transition:background .4s}
+header{position:relative;overflow:hidden;background:var(--hdr);color:#fff;padding:max(20px,env(safe-area-inset-top)) 16px calc(max(150px,min(13.33vw,190px)) - 20px);transition:background .4s}
 header>.wrap{position:relative;z-index:2}
-.scene{position:absolute;inset:auto 0 0 0;height:150px;z-index:1;pointer-events:none}
+.scene{position:absolute;inset:auto 0 0 0;height:max(150px,min(13.33vw,190px));z-index:1;pointer-events:none}
 .scene svg{position:absolute;inset:0;width:100%;height:100%}
 .tbadge{display:inline-block;font:800 12px/1 Outfit,sans-serif;letter-spacing:.12em;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:6px 10px;border-radius:999px;margin-top:10px}
 .flake{position:absolute;top:-170px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
@@ -64,8 +64,6 @@ label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 .trip{cursor:pointer;text-align:start;display:block;width:100%;padding:18px;min-height:0}
-.trip b{font-size:20px;display:block}
-.trip .num{font-size:26px;color:var(--blue)}
 .muted{color:var(--mute);font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .tabs{display:flex;gap:6px;margin:-20px 0 18px;position:relative}
@@ -133,6 +131,55 @@ body.ro #fab,body.ro [data-a=newTrip],body.ro [data-a=editExp],body.ro [data-a=d
 .trash{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 18px}
 .trash summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+/* ---- home ---- */
+.feats,.cta,.hero-art{display:none}
+body.home header{background:
+  radial-gradient(900px 420px at 85% -10%,rgba(120,170,255,.55),transparent 60%),
+  radial-gradient(700px 380px at -5% 115%,rgba(255,90,78,.45),transparent 60%),
+  linear-gradient(160deg,#081447 0%,#1031b8 55%,#2453ff 100%);
+  padding-bottom:64px}
+body.home header::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%);pointer-events:none}
+body.home .scene,body.home #tbadge{display:none!important}
+body.home header>.wrap{min-height:clamp(260px,34vw,380px);display:flex;flex-direction:column}
+body.home h1{font:800 clamp(44px,8vw,84px)/.95 Outfit,sans-serif;letter-spacing:-.02em;margin:clamp(18px,5vw,56px) 0 12px;text-shadow:none;max-width:9ch}
+body.home #sub{font-size:clamp(16px,2.2vw,20px);font-weight:700;opacity:.92}
+body.home .feats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;max-width:560px}
+.feats span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 12px;backdrop-filter:blur(6px)}
+.feats svg{width:16px;height:16px;flex:none}
+body.home .cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:26px}
+.cta span{font-size:14px;opacity:.8}
+.pri.big{min-height:52px;padding:0 24px;font-size:17px;border-radius:14px;box-shadow:0 10px 30px rgba(255,90,78,.45)}
+@media(min-width:860px){body.home .hero-art{display:block;position:absolute;right:0;top:40px;width:380px;height:320px}}
+.gc{position:absolute;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:16px 18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(3,10,40,.35);animation:float 6s ease-in-out infinite}
+.gc b{display:block;font-size:18px;margin:6px 0 8px}
+.g1{left:0;top:10px;width:260px}.g2{right:0;top:150px;width:240px;animation-delay:-2s;background:rgba(255,255,255,.95);color:#0d1530}.g3{left:40px;top:250px;animation-delay:-4s;padding:12px 16px;display:flex;align-items:center;gap:10px}.g3 b{margin:0}
+.gtop,.grow{display:flex;justify-content:space-between;align-items:center}
+.gchip{font:800 11px/1 Outfit,sans-serif;letter-spacing:.12em;background:rgba(255,255,255,.2);padding:5px 8px;border-radius:6px}.gchip.coral{background:#ff5a4e;color:#fff;letter-spacing:.04em;font-size:12px}
+.gm{font-size:12px;opacity:.75}.gamt{font-size:28px;font-weight:700;line-height:1.1}
+.g2 .gx{display:flex;gap:8px;align-items:center;margin:6px 0}.g2 .gx span{color:#ff5a4e;font-weight:900}.g2 .gx b{margin:0}.g2 .gamt{color:#1f4bff;font-size:24px}
+.gok{font-size:12px;font-weight:700;color:#0a7d4f;background:#dff5ea;border-radius:999px;padding:4px 10px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.gc{animation:none}}
+.avs{display:flex;margin:4px 0 2px}.avs i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;border:2px solid var(--card);margin-inline-start:-6px;line-height:1}.avs i:first-child{margin-inline-start:0}.avs i.more{background:var(--blue2);color:var(--ink)}
+.gc .avs i{border-color:rgba(20,40,140,.6)}
+.sechead{justify-content:space-between;margin:6px 0 16px}.sechead h2{margin:0;display:flex;align-items:center;gap:10px;font-size:24px}
+.cnt{font:700 13px/1 Outfit,sans-serif;background:var(--blue2);color:var(--blue);border-radius:999px;padding:5px 10px}
+.trip{padding:0!important;border-radius:22px;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;transition:transform .2s,box-shadow .2s}
+.trip::before{display:none}
+.trip:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(10,20,60,.06),0 18px 40px rgba(10,20,60,.14)}
+.tband{position:relative;height:96px;background:linear-gradient(160deg,#2453ff,#0d2596);overflow:hidden}
+.trip[data-tk=ski] .tband{background:linear-gradient(180deg,#071733,#1b4f8f 60%,#7fb6e8)}
+.trip[data-tk=beach] .tband{background:linear-gradient(180deg,#0096c7,#48cae4 70%,#90e0ef)}
+.trip[data-tk=onsen] .tband{background:linear-gradient(180deg,#24112f,#5c2346 65%,#a2465a)}
+.trip[data-tk=camp] .tband{background:linear-gradient(180deg,#0f2a1d,#285c3a 65%,#6aa86b)}
+.tband svg{position:absolute;inset:auto 0 0 0;width:100%;height:100%}
+.tband .tchip{position:absolute;left:14px;top:12px;color:#fff;background:rgba(0,0,0,.25);padding:5px 8px;border-radius:6px;margin:0;backdrop-filter:blur(4px)}
+.tbody{padding:14px 18px 18px;display:grid;gap:6px}
+.tname{font-size:20px;line-height:1.3}
+.tfoot{display:flex;align-items:baseline;gap:8px;margin-top:4px}.ttot{font-size:28px;font-weight:700;color:var(--blue)}
+.tlast{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hello{padding:40px 20px}.hello .hh{font-size:22px;color:var(--ink);margin-top:0}
+body.home main{padding-top:28px}
 .fab{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));min-height:56px;padding:0 22px;border-radius:999px;font-size:17px;box-shadow:0 6px 20px rgba(255,90,78,.4);z-index:5}
 .amt-in{font-size:28px;font-weight:700;min-height:56px}
 main{padding-bottom:100px!important}
@@ -148,6 +195,9 @@ main{padding-bottom:100px!important}
   <h1 id="h1">Suck Fplitwise</h1>
   <p id="sub">Premiumプランは意地でも払いません</p>
   <span class="tbadge" id="tbadge" hidden></span>
+  <div class="feats" id="feats"></div>
+  <div class="cta" id="cta"></div>
+  <div class="hero-art" id="heroArt" aria-hidden="true"></div>
 </div></header>
 <div class="wrap"><p class="notice" id="notice" role="status" hidden></p></div>
 <main class="wrap" id="main"></main>
@@ -168,6 +218,7 @@ let lang=(()=>{try{const v=localStorage.getItem(LANG_KEY);if(v==='ja'||v==='en')
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const I={
 ja:{
+ heroTrip:'白馬スキー旅行',heroNames:['たくみ','ゆか','けん'],heroPaid:'支払い済み',heroAward:'立替王',heroLeft:'あと2回で精算完了',feat:['最少の送金回数で精算','アカウント不要・リンクで参加','圏外でも記録できる'],yourTrips:'あなたの旅行',ctaSub:'旅行を作って、リンクを送るだけ',lastExp:'最新：',
  back:'← 旅行一覧',loading:'読み込み中…',slogan:'Premiumプランは意地でも払いません',fab:'＋ 支出を記録',langBtn:'English',
  errDenied:'保存が拒否されました（入力内容を確認してください）',errSave:'保存できませんでした。電波を確認してもう一度お試しください',
  th_std:'スタンダード',th_ski:'スキー',th_beach:'海',th_onsen:'温泉',th_camp:'アウトドア',
@@ -207,6 +258,7 @@ ja:{
  stLocal:'この端末に保存',noDb:'データベースに接続できませんでした。電波を確認して再読み込みしてください。今はこの端末だけに保存されます。',stSync:'同期中',stOnline:'みんなと共有中',stOffline:'オフライン（つながったら自動で同期）'
 },
 en:{
+ heroTrip:'Hakuba ski trip',heroNames:['Takumi','Yuka','Ken'],heroPaid:'Paid',heroAward:'Top Payer',heroLeft:'2 payments left',feat:['Settle up in the fewest payments','No account, just share a link','Works with no signal'],yourTrips:'Your trips',ctaSub:'Create a trip, share the link. Done.',lastExp:'Latest: ',
  back:'← Trips',loading:'Loading…',slogan:'Never paying for Premium. Ever.',fab:'+ Add expense',langBtn:'日本語',
  errDenied:'Save was rejected. Please check what you entered.',errSave:"Couldn't save. Check your connection and try again.",
  th_std:'Standard',th_ski:'Ski',th_beach:'Beach',th_onsen:'Hot spring',th_camp:'Outdoor',
@@ -415,14 +467,31 @@ function render(){
   $('#home').hidden=!view.trip;
   if(st.mode==='init'){$('#main').innerHTML=`<p class="empty">${T('loadingData')}</p>`;return}
   if(view.trip&&!t){applyTheme('std');$('#h1').textContent='Suck Fplitwise';$('#sub').textContent='';$('#fab').hidden=true;
-    $('#main').innerHTML=db&&!st.loaded[view.trip]?`<p class="empty">${T('loadingTrip')}</p>`:`<p class="empty">${T('notFound')}</p>`;return}
+    document.body.classList.remove('home');$('#main').innerHTML=db&&!st.loaded[view.trip]?`<p class="empty">${T('loadingTrip')}</p>`:`<p class="empty">${T('notFound')}</p>`;return}
   $('#fab').hidden=true;
-  if(t?.deletedAt){applyTheme(themeOf(t));$('#h1').textContent=t.name;$('#sub').textContent=T('inTrash');
+  if(t?.deletedAt){document.body.classList.remove('home');applyTheme(themeOf(t));$('#h1').textContent=t.name;$('#sub').textContent=T('inTrash');
     $('#main').innerHTML=`<div class="card empty"><p style="font-size:18px;color:var(--ink);margin-top:0"><b>${T('inTrashB')}</b></p><p>${esc(T('inTrashP',fmtDate(t.deletedAt)))}</p><div class="row" style="justify-content:center"><button class="pri" data-a="restore" data-id="${esc(t.id)}">${T('restore')}</button><button data-a="home">${T('toTrips')}</button></div></div>`;return}
   t?tripView(t):homeView();
 }
+const avColor=n=>{let h=0;for(const c of String(n))h=(h*31+c.codePointAt(0))%360;return `hsl(${h} 70% 52%)`};
+const avs=(ms,max=5)=>`<span class="avs">${ms.slice(0,max).map(m=>`<i style="background:${avColor(m.name)}">${esc(Array.from(m.name)[0]||'?')}</i>`).join('')}${ms.length>max?`<i class="more">+${ms.length-max}</i>`:''}</span>`;
+const ICONS=[
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>',
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2.1-1.5M2 9a15 15 0 0 1 4.3-2.6M22 9a15 15 0 0 0-8.5-3.9M3 3l18 18"/></svg>'];
+function homeHeader(){
+  document.body.classList.add('home');
+  $('#feats').innerHTML=T('feat').map((f,i)=>`<span>${ICONS[i]}${esc(f)}</span>`).join('');
+  $('#cta').innerHTML=`<button class="pri big" id="heroNew">${T('newTrip')}</button><span>${esc(T('ctaSub'))}</span>`;
+  $('#heroNew').onclick=()=>tripDialog();
+  const N=T('heroNames');
+  $('#heroArt').innerHTML=`
+   <div class="gc g1"><div class="gtop"><span class="gchip">SKI MODE</span></div><b>${esc(T('heroTrip'))}</b>${avs(N.map(n=>({name:n})))}<div class="gamt num">¥86,400</div></div>
+   <div class="gc g2"><div class="gm">${esc(T('heroLeft'))}</div><div class="gx"><b>${esc(N[1])}</b><span>→</span><b>${esc(N[0])}</b></div><div class="grow"><span class="gamt num">¥7,999</span><span class="gok">✓ ${esc(T('heroPaid'))}</span></div></div>
+   <div class="gc g3"><span class="gchip coral">${esc(T('heroAward'))}</span><b>${esc(N[0])}</b></div>`;
+}
 function homeView(){
-  applyTheme('std');
+  applyTheme('std');homeHeader();
   $('#h1').textContent='Suck Fplitwise';
   $('#sub').textContent=T('slogan');
   if(db&&!Object.keys(st.trips).length&&known.get().some(id=>!st.loaded[id])){$('#main').innerHTML=`<p class="empty">${T('loadingTrip')}</p>`;return}
@@ -430,19 +499,23 @@ function homeView(){
   const trips=all.filter(t=>!t.deletedAt);
   const trash=all.filter(t=>t.deletedAt&&Date.now()-t.deletedAt<TRASH_MS).sort((a,b)=>b.deletedAt-a.deletedAt);
   $('#main').innerHTML=`
-  <div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>${T('trips')}</h2><button class="pri" data-a="newTrip">${T('newTrip')}</button></div>
+  ${trips.length?`<div class="row sechead"><h2>${T('yourTrips')}<span class="cnt">${trips.length}</span></h2></div>`:''}
   ${trips.length?`<div class="grid">${trips.map(t=>{
     const ex=Object.values(st.exp[t.id]||{}).filter(e=>e.kind!=='transfer');
     const tot=ex.reduce((s,e)=>s+e.amount,0);
-    const tk=themeOf(t);return `<button class="card trip" data-a="open" data-id="${esc(t.id)}" data-tk="${tk}"><span class="tchip">${esc(THEMES[tk].b)}</span><b>${esc(t.name)}</b>
-    <span class="muted">${t.members.map(m=>esc(m.name)).join(T('sep'))}</span><br>
-    ${st.exp[t.id]?`<span class="num">${esc(money(tot,t))}</span> <span class="muted">${T('items',ex.length)}</span>`:`<span class="muted">${T('openToSee')}</span>`}</button>`}).join('')}</div>`
-  :`<div class="card empty"><p style="font-size:18px;color:var(--ink);margin-top:0"><b>${T('noTrips')}</b></p><p>${T('noTripsP')}</p><button class="pri" data-a="newTrip">${T('firstTrip')}</button></div>`}
+    const last=ex.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];
+    const tk=themeOf(t);return `<button class="card trip" data-a="open" data-id="${esc(t.id)}" data-tk="${tk}">
+    <div class="tband"><svg viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice">${THEMES[tk].svg.replace(/var\(--bg\)/g,'transparent')}</svg><span class="tchip">${esc(THEMES[tk].b)}</span></div>
+    <div class="tbody"><b class="tname">${esc(t.name)}</b>${avs(t.members)}
+    <div class="tfoot">${st.exp[t.id]?`<span class="num ttot">${esc(money(tot,t))}</span><span class="muted">${T('items',ex.length)}</span>`:`<span class="muted">${T('openToSee')}</span>`}</div>
+    ${last?`<div class="tlast muted">${esc(T('lastExp'))}${esc(last.title)} · ${esc(money(last.amount,t))}</div>`:''}</div></button>`}).join('')}</div>`
+  :`<div class="card empty hello"><p class="hh"><b>${T('noTrips')}</b></p><p>${T('noTripsP')}</p><button class="pri" data-a="newTrip">${T('firstTrip')}</button></div>`}
   ${trash.length?`<details class="trash"><summary>${T('trash',trash.length)}</summary><p class="muted">${T('trashP')}</p>${trash.map(t=>`<div class="trow"><div><b>${esc(t.name)}</b><div class="muted">${esc(T('movedOn',fmtDate(t.deletedAt)))}</div></div><button data-a="restore" data-id="${esc(t.id)}">${T('restore')}</button></div>`).join('')}</details>`:''}
   ${installHint()}
   <p class="note">${T(st.mode==='db'?'noteDb':'noteLocal')}</p>`;
 }
 function tripView(t){
+  document.body.classList.remove('home');
   applyTheme(themeOf(t));
   $('#h1').textContent=t.name;
   $('#sub').textContent=t.members.map(m=>m.name).join(T('sep'));
