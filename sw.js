@@ -1,7 +1,7 @@
 // オフラインでもアプリを開けるようにするためのキャッシュ。
 // アプリ本体は「ネット優先・つながらなければキャッシュ」なので、更新はすぐ反映される。
 // データ（Firestore）の通信には関与しない。
-const C = 'sf-v1';
+const C = 'sf-v2';
 const CORE = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(CORE))); });
 self.addEventListener('activate', e => e.waitUntil(
