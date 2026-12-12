@@ -4,10 +4,12 @@ service cloud.firestore {
     // 旅行：IDを知っている人（＝参加リンクを持っている人）だけが読み書きできる。
     // 一覧取得（list）は禁止して、他人の旅行を探せないようにする。
     match /trips/{tripId} {
-      allow get, delete: if tripId.size() >= 12;
+      allow get: if tripId.size() >= 12;
+      // 旅行の削除は「ゴミ箱に移す（deletedAt を入れる）」で行い、完全な削除は誰にもできない。
+      allow delete: if false;
       allow list: if false;
       allow create, update: if tripId.size() >= 12
-        && request.resource.data.keys().hasOnly(['id','name','currency','theme','members','createdAt'])
+        && request.resource.data.keys().hasOnly(['id','name','currency','theme','members','createdAt','deletedAt'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 100
         && request.resource.data.members is list && request.resource.data.members.size() <= 30;
 
