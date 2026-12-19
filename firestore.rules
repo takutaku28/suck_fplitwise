@@ -1,8 +1,6 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 旅行：IDを知っている人（＝参加リンクを持っている人）だけが読み書きできる。
-    // 一覧取得（list）は禁止して、他人の旅行を探せないようにする。
     // 端末同期リスト：同期リンク（キー）を知っている人だけが読み書きできる。
     match /lists/{key} {
       allow get: if key.size() >= 24;
@@ -12,6 +10,8 @@ service cloud.firestore {
         && request.resource.data.trips is list && request.resource.data.trips.size() <= 500;
     }
 
+    // 旅行：IDを知っている人（＝参加リンクを持っている人）だけが読み書きできる。
+    // 一覧取得（list）は禁止して、他人の旅行を探せないようにする。
     match /trips/{tripId} {
       allow get: if tripId.size() >= 12;
       // 旅行の削除は「ゴミ箱に移す（deletedAt を入れる）」で行い、完全な削除は誰にもできない。
