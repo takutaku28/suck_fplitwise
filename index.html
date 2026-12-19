@@ -180,6 +180,12 @@ body.home .cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-to
 .tlast{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hello{padding:40px 20px}.hello .hh{font-size:22px;color:var(--ink);margin-top:0}
 body.home main{padding-top:28px}
+.devbtn{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--blue);border-color:var(--line);min-height:40px}.devbtn svg{width:16px;height:16px}
+.qr{width:min(220px,70%);margin:4px auto 0;background:#fff;border-radius:16px;padding:10px}.qr svg{display:block;width:100%;height:auto}
+.warn{margin:0;font-size:13px;padding:10px 12px;border-radius:12px;background:light-dark(#fff4d6,#3a2f12);border:1px solid light-dark(#f0d48a,#6b5520)}
+.paste summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--blue);min-height:32px;display:flex;align-items:center}
+#syncUrl{font-size:13px;min-width:0;flex:1}
+#syncCopy,#syncGo{flex:none;white-space:nowrap}
 .fab{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));min-height:56px;padding:0 22px;border-radius:999px;font-size:17px;box-shadow:0 6px 20px rgba(255,90,78,.4);z-index:5}
 .amt-in{font-size:28px;font-weight:700;min-height:56px}
 main{padding-bottom:100px!important}
@@ -209,6 +215,7 @@ main{padding-bottom:100px!important}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="qrcode.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -219,6 +226,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const I={
 ja:{
  heroTrip:'白馬スキー旅行',heroNames:['たくみ','ゆか','けん'],heroPaid:'支払い済み',heroAward:'立替王',heroLeft:'あと2回で精算完了',feat:['最少の送金回数で精算','アカウント不要・リンクで参加','圏外でも記録できる'],yourTrips:'あなたの旅行',ctaSub:'旅行を作って、リンクを送るだけ',lastExp:'最新：',
+ devBtn:'端末をつなぐ',devEmpty:'別の端末で作った旅行を表示する',devH:'自分の端末をつなぐ',devP:'このリンクを自分の別の端末（パソコン・スマホ）で開くと、「あなたの旅行」がその端末と同期されます。',devQr:'スマホのカメラで読み取ってもOK',devWarn:'このリンクは自分専用です。友達には送らないでください（送ると相手の一覧にもあなたの旅行が並びます）。旅行に招待するときは、各旅行の「参加リンクをコピー」を使ってください。',devPasteH:'別の端末のリンクを貼り付けてつなぐ',devPasteP:'ホーム画面に追加したアプリはリンクを直接開けないので、別の端末でコピーした同期リンクをここに貼り付けてください。',devLink:'つなぐ',devBad:'同期リンクが正しくありません',devReset:'この端末の同期を解除',devResetConfirm:'もう一度押すと解除します',devResetDone:'同期を解除しました',devCopied:'同期リンクをコピーしました',close:'閉じる',syncLinked:'端末をつなぎました。旅行一覧が同期されます',syncSame:'この端末はすでにつながっています',
  back:'← 旅行一覧',loading:'読み込み中…',slogan:'Premiumプランは意地でも払いません',fab:'＋ 支出を記録',langBtn:'English',
  errDenied:'保存が拒否されました（入力内容を確認してください）',errSave:'保存できませんでした。電波を確認してもう一度お試しください',
  th_std:'スタンダード',th_ski:'スキー',th_beach:'海',th_onsen:'温泉',th_camp:'アウトドア',
@@ -259,6 +267,7 @@ ja:{
 },
 en:{
  heroTrip:'Hakuba ski trip',heroNames:['Takumi','Yuka','Ken'],heroPaid:'Paid',heroAward:'Top Payer',heroLeft:'2 payments left',feat:['Settle up in the fewest payments','No account, just share a link','Works with no signal'],yourTrips:'Your trips',ctaSub:'Create a trip, share the link. Done.',lastExp:'Latest: ',
+ devBtn:'Link devices',devEmpty:'Show trips from your other devices',devH:'Link your devices',devP:'Open this link on your other device (computer or phone) and "Your trips" will stay in sync between them.',devQr:'Or scan it with your phone camera',devWarn:'This link is just for you. Don\'t send it to friends, or your trips will show up in their list too. To invite friends to a trip, use "Copy invite link" on that trip.',devPasteH:'Paste a link from another device',devPasteP:'Apps added to the Home Screen can\'t open links directly, so paste the sync link you copied on your other device here.',devLink:'Link',devBad:'That sync link doesn\'t look right',devReset:'Unlink this device',devResetConfirm:'Tap again to unlink',devResetDone:'This device is unlinked',devCopied:'Sync link copied',close:'Close',syncLinked:'Devices linked. Your trips will stay in sync',syncSame:'This device is already linked',
  back:'← Trips',loading:'Loading…',slogan:'Never paying for Premium. Ever.',fab:'+ Add expense',langBtn:'日本語',
  errDenied:'Save was rejected. Please check what you entered.',errSave:"Couldn't save. Check your connection and try again.",
  th_std:'Standard',th_ski:'Ski',th_beach:'Beach',th_onsen:'Hot spring',th_camp:'Outdoor',
@@ -318,8 +327,32 @@ let db=null;const subs={},tsubs={};
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({trips:st.trips,exp:st.exp}))}catch(e){}}
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');st.trips=o.trips||{};st.exp=o.exp||{}}catch(e){}}
 const known={get(){try{return JSON.parse(localStorage.getItem(KN)||'[]')}catch(e){return[]}},
-  add(id){const k=known.get();if(!k.includes(id)){k.unshift(id);try{localStorage.setItem(KN,JSON.stringify(k))}catch(e){}}},
-  del(id){try{localStorage.setItem(KN,JSON.stringify(known.get().filter(x=>x!==id)))}catch(e){}}};
+  add(id,remote){const k=known.get();if(!k.includes(id)){k.unshift(id);try{localStorage.setItem(KN,JSON.stringify(k))}catch(e){}if(!remote)syncPush([id])}},
+  del(id){try{localStorage.setItem(KN,JSON.stringify(known.get().filter(x=>x!==id)))}catch(e){}syncRemove(id)}};
+// ---------- device sync ----------
+const SK='sf.sync.v1';const SYNC_RE=/^[a-z0-9]{24,40}$/;
+let syncKey=(()=>{try{const v=localStorage.getItem(SK);if(SYNC_RE.test(v||''))return v}catch(e){}return null})();
+let syncUnsub=null,pendingSync=null;
+const randKey=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
+function setSyncKey(k){syncKey=k;try{localStorage.setItem(SK,k)}catch(e){}}
+const syncUrl=()=>`${location.origin}${location.pathname}#sync-${syncKey}`;
+function syncPush(ids){if(!db||!syncKey||!ids.length)return;db.doc('lists/'+syncKey).set({trips:firebase.firestore.FieldValue.arrayUnion(...ids),updatedAt:Date.now()},{merge:true}).catch(e=>console.error(e))}
+function syncRemove(id){if(!db||!syncKey)return;db.doc('lists/'+syncKey).set({trips:firebase.firestore.FieldValue.arrayRemove(id),updatedAt:Date.now()},{merge:true}).catch(e=>console.error(e))}
+function startSync(){
+  if(!db)return;if(!syncKey)setSyncKey(randKey(28));
+  if(syncUnsub)syncUnsub();
+  syncUnsub=db.doc('lists/'+syncKey).onSnapshot(s=>{
+    const ids=(s.exists&&Array.isArray(s.data().trips))?s.data().trips:[];
+    let added=false;for(const id of ids)if(typeof id==='string'&&/^[a-z0-9]{12,40}$/.test(id)&&!known.get().includes(id)){known.add(id,true);watchTrip(id);added=true}
+    if(added)render();
+  },()=>{});
+  syncPush(known.get());
+}
+function adoptSync(k){
+  if(!SYNC_RE.test(k))return;
+  if(k===syncKey){toast(T('syncSame'));return}
+  setSyncKey(k);startSync();toast(T('syncLinked'));
+}
 const tripId=()=>{const a=new Uint8Array(15);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
 const store={
   async saveTrip(t){if(db){known.add(t.id);watchTrip(t.id);await db.doc('trips/'+t.id).set(t)}else{st.trips[t.id]=t;lsSave();render()}},
@@ -455,6 +488,8 @@ const fmtDate=ms=>T('date',ms);
 const nameOf=(t,id)=>t.members.find(m=>m.id===id)?.name??T('removed');
 function route(){
   const h=location.hash.slice(1);
+  const sm=h.match(/^sync-([a-z0-9]{24,40})$/);
+  if(sm){if(db)adoptSync(sm[1]);else pendingSync=sm[1];history.replaceState(null,'',location.pathname+location.search)}
   const m=h.match(/^trip-([a-z0-9]{4,40})(?:-(bal))?$/);
   view.trip=m?m[1]:null;view.tab=m?.[2]?'bal':'exp';
   if(view.trip){if(db)watchTrip(view.trip);else watchExpenses(view.trip)}
@@ -499,7 +534,7 @@ function homeView(){
   const trips=all.filter(t=>!t.deletedAt);
   const trash=all.filter(t=>t.deletedAt&&Date.now()-t.deletedAt<TRASH_MS).sort((a,b)=>b.deletedAt-a.deletedAt);
   $('#main').innerHTML=`
-  ${trips.length?`<div class="row sechead"><h2>${T('yourTrips')}<span class="cnt">${trips.length}</span></h2></div>`:''}
+  ${trips.length?`<div class="row sechead"><h2>${T('yourTrips')}<span class="cnt">${trips.length}</span></h2>${db?`<button class="ghost devbtn" data-a="devices">${ICONS[0]}${T('devBtn')}</button>`:''}</div>`:''}
   ${trips.length?`<div class="grid">${trips.map(t=>{
     const ex=Object.values(st.exp[t.id]||{}).filter(e=>e.kind!=='transfer');
     const tot=ex.reduce((s,e)=>s+e.amount,0);
@@ -509,7 +544,7 @@ function homeView(){
     <div class="tbody"><b class="tname">${esc(t.name)}</b>${avs(t.members)}
     <div class="tfoot">${st.exp[t.id]?`<span class="num ttot">${esc(money(tot,t))}</span><span class="muted">${T('items',ex.length)}</span>`:`<span class="muted">${T('openToSee')}</span>`}</div>
     ${last?`<div class="tlast muted">${esc(T('lastExp'))}${esc(last.title)} · ${esc(money(last.amount,t))}</div>`:''}</div></button>`}).join('')}</div>`
-  :`<div class="card empty hello"><p class="hh"><b>${T('noTrips')}</b></p><p>${T('noTripsP')}</p><button class="pri" data-a="newTrip">${T('firstTrip')}</button></div>`}
+  :`<div class="card empty hello"><p class="hh"><b>${T('noTrips')}</b></p><p>${T('noTripsP')}</p><button class="pri" data-a="newTrip">${T('firstTrip')}</button>${db?`<p style="margin-bottom:0"><button class="link" data-a="devices">${T('devEmpty')}</button></p>`:''}</div>`}
   ${trash.length?`<details class="trash"><summary>${T('trash',trash.length)}</summary><p class="muted">${T('trashP')}</p>${trash.map(t=>`<div class="trow"><div><b>${esc(t.name)}</b><div class="muted">${esc(T('movedOn',fmtDate(t.deletedAt)))}</div></div><button data-a="restore" data-id="${esc(t.id)}">${T('restore')}</button></div>`).join('')}</details>`:''}
   ${installHint()}
   <p class="note">${T(st.mode==='db'?'noteDb':'noteLocal')}</p>`;
@@ -612,6 +647,22 @@ function payDialog(t,id){
     close();guard(store.saveTrip(nt));toast(T('paySaved'),()=>store.saveTrip(t));
   });
 }
+function devDialog(){
+  if(!db)return;if(!syncKey)startSync();
+  let qr='';try{const q=qrcode(0,'M');q.addData(syncUrl());q.make();qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
+  open(`<h2>${T('devH')}</h2>
+    <p class="muted" style="margin:0">${T('devP')}</p>
+    ${qr?`<div class="qr">${qr}</div><p class="muted" style="margin:0;text-align:center">${T('devQr')}</p>`:''}
+    <div class="row" style="flex-wrap:nowrap"><input id="syncUrl" readonly value="${esc(syncUrl())}"><button type="button" id="syncCopy">${T('copy')}</button></div>
+    <p class="warn">${T('devWarn')}</p>
+    <details class="paste"><summary>${T('devPasteH')}</summary><p class="muted">${T('devPasteP')}</p>
+      <div class="row" style="flex-wrap:nowrap"><input id="syncIn" placeholder="https://…#sync-…" autocomplete="off"><button type="button" id="syncGo" class="pri">${T('devLink')}</button></div></details>
+    <div class="err" id="err"></div>
+    <div class="row" style="justify-content:space-between"><button type="button" id="syncReset" class="ghost" style="font-size:13px;color:var(--mute)">${T('devReset')}</button><button data-a="cancel">${T('close')}</button></div>`,()=>{});
+  $('#syncCopy').onclick=()=>navigator.clipboard.writeText(syncUrl()).then(()=>toast(T('devCopied')),()=>{$('#syncUrl').select();toast(T('copyFail'))});
+  $('#syncGo').onclick=()=>{const m=($('#syncIn').value||'').trim().match(/(?:#sync-)?([a-z0-9]{24,40})$/);if(!m){$('#err').textContent=T('devBad');return}close();adoptSync(m[1])};
+  $('#syncReset').onclick=()=>{const b=$('#syncReset');if(b.dataset.c){setSyncKey(randKey(28));startSync();close();toast(T('devResetDone'))}else{b.dataset.c=1;b.textContent=T('devResetConfirm')}};
+}
 function expDialog(t,e){
   const isNew=!e;
   e=e||{id:uid(),title:'',amount:0,payer:meOf(t)||(t.members.some(m=>m.id===lastPayer.get(t.id))?lastPayer.get(t.id):t.members[0].id),mode:'equal',parts:t.members.map(m=>m.id),split:{},date:today(),createdAt:Date.now()};
@@ -673,6 +724,7 @@ $('#main').addEventListener('click',ev=>{
   const t=view.trip&&st.trips[view.trip];const a=b.dataset.a;
   if(a==='restore'){guard(store.restoreTrip(b.dataset.id));toast(T('restored'));if(!view.trip)go(b.dataset.id);return}
   if(a==='home'){go(null);return}
+  if(a==='devices'){devDialog();return}
   if(a==='install'){if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;render()})}return}
   if(a==='newTrip')tripDialog();
   else if(a==='open')go(b.dataset.id);
@@ -725,6 +777,7 @@ function boot(){
   st.mode='db';setStatus('stSync');
   known.get().forEach(watchTrip);
   if(view.trip)watchTrip(view.trip);
+  startSync();if(pendingSync){adoptSync(pendingSync);pendingSync=null}
   const on=()=>setStatus(navigator.onLine?'stOnline':'stOffline');
   addEventListener('online',on);addEventListener('offline',on);on();
   render();
